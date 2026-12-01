@@ -7,8 +7,8 @@ import re
 import json
 gameData = {"rooms":{"Entrance":{"number":1, }, "Hall":{"number":2, }, "Armoury":{"number":3, }, "Bedroom":{"number":4, }, "Kitchen":{"number":5, }, "Exit":{"number":6, }},
             "items":["Sword", "Potion", "Gold", "Shield", "Gun", "placeholder"], 
-            "PlayerState":{"inventory":[], "PlayerHealth":100, "curRoom":"Entrance"},
-            "Stats":{"TotalDamageD":0, "TotalDamageL":0, "TotalHeald":0, "EnemiesKlld":0, "itemsLooted":0}
+            "PlayerState":{"inventory":[], "PlayerHealth":100, "curRoom":"Entrance", "alive":"alive"},
+            "stats":{"TotalDamageD":0, "TotalDamageL":0, "TotalHeald":0, "EnemiesKlld":0, "itemsLooted":0}
             }
 # initialise each room to have a random item and choice of enemy
 def setupGame(gameData): 
@@ -135,12 +135,14 @@ def fight(gameData):
                 if "sword" in gameData["PlayerState"]["inventory"]:
                     damage += random.randint(10, 20)
                 EHealth -= damage
+                gameData["stats"]["TotalDamageD"] += damage
                 print(EHealth)
                 print(f"you dealt {damage} damage!")
                 time.sleep(1)
                 break
             elif choice == "H" and "potion" in gameData["PlayerState"]["inventory"]:
                 heal += random.randint(20,40)
+                gameData["stats"]["TotalHeald"] += heal
                 print(f"you've healed {heal} health")
                 time.sleep(1)
                 break
@@ -151,6 +153,11 @@ def fight(gameData):
                 else:
                     print("invalid option type A or H")
                     time.sleep(1)
+            if EHealth <= 0:
+                print("Enenmy Dead")
+                gameData["stats"]["EnemiesKlld"] += 1
+                time.sleep(1)
+                return gameData
         ## enemy turn
         choice = random.choice(["A", "H"])
 
@@ -158,7 +165,21 @@ def fight(gameData):
             print("Enemy attacking!!!")
             time.sleep(1)
             damage = random.randint(10,30)
-            PHealth -= 
+            PHealth -= damage
+            gameData["stats"]["TotalDamageL"] += damage
+            print(f"Enemy did {damage} damage")
+            time.sleep(1)
+        else:
+            print("Enemy is Healing")
+            time.sleep(1)
+            heal = random.randit(1,10)
+            EHealth += heal
+            print(f"Enemy healed {heal} health")
+        # check if player is dead
+        if PHealth <= 0:
+            return gameData
+            #player dead
+        
         
         
         
@@ -171,6 +192,8 @@ def main(gameData): # main code will run here
 
         if choice == 1:
             move(gameData)
+            if gameData["rooms"][gameData["PlayerState"]["curRoom"]]["enemy"] == True:
+                fight(gameData)
         elif choice == 2:
             checkInv(gameData)
         elif choice == 3:
