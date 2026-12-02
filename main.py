@@ -11,7 +11,11 @@ gameData = {"rooms":{"Entrance":{"number":1, }, "Hall":{"number":2, }, "Armoury"
             "stats":{"TotalDamageD":0, "TotalDamageL":0, "TotalHeald":0, "EnemiesKlld":0, "itemsLooted":0}
             }
 # initialise each room to have a random item and choice of enemy
-def setupGame(gameData): 
+def setupGame(gameData):
+    gameData["PlayerState"]["PlayerHealth"] = 100
+    gameData["PlayerState"]["inventory"] = []
+    gameData["PlayerState"]["curRoom"] = "Entrance"
+    gameData["PlayerState"]["alive"] = "alive"
     for room in gameData["rooms"].values():
         room["enemy"] = random.choice([True, False])
         room["item"] = random.choice(gameData["items"])
@@ -135,6 +139,11 @@ def fight(gameData):
                 if "sword" in gameData["PlayerState"]["inventory"]:
                     damage += random.randint(10, 20)
                 EHealth -= damage
+                if EHealth <= 0:
+                    print("Enenmy Dead")
+                    gameData["stats"]["EnemiesKlld"] += 1
+                    time.sleep(1)
+                    return gameData
                 gameData["stats"]["TotalDamageD"] += damage
                 print(EHealth)
                 print(f"you dealt {damage} damage!")
@@ -153,11 +162,7 @@ def fight(gameData):
                 else:
                     print("invalid option type A or H")
                     time.sleep(1)
-            if EHealth <= 0:
-                print("Enenmy Dead")
-                gameData["stats"]["EnemiesKlld"] += 1
-                time.sleep(1)
-                return gameData
+
         ## enemy turn
         choice = random.choice(["A", "H"])
 
@@ -172,12 +177,14 @@ def fight(gameData):
         else:
             print("Enemy is Healing")
             time.sleep(1)
-            heal = random.randit(1,10)
+            heal = random.randint(1,10)
             EHealth += heal
             print(f"Enemy healed {heal} health")
         # check if player is dead
         if PHealth <= 0:
+            gameData["PlayerState"]["alive"] = "dead"
             return gameData
+
             #player dead
         
         
@@ -187,38 +194,47 @@ def fight(gameData):
 def main(gameData): # main code will run here
     setupGame(gameData)
     while True:
-
-        choice = int(menu())
-
-        if choice == 1:
-            move(gameData)
-            if gameData["rooms"][gameData["PlayerState"]["curRoom"]]["enemy"] == True:
-                fight(gameData)
-        elif choice == 2:
-            checkInv(gameData)
-        elif choice == 3:
-            searchRoom(gameData)
-        elif choice == 4:
+        choice = input("Would you like to begin? y/n").strip().upper()
+        if choice == "Y":
             while True:
 
-                choice = input("Save or load S/L").capitalize().strip()
-                if choice == "S":
-                    save(gameData)
-                    break
-                elif choice =="L":
-                    gameData = load(gameData)
-                    break
-                else:
-                    print("invalid option")
-                    time.sleep(1)
-    
-        elif choice == 5:
-            # exit 
-            ...
-        else:
-            raise ValueError("somethings wrong")
+                choice = int(menu())
 
-fight(gameData)
+                if choice == 1:
+                    move(gameData)
+                    if gameData["rooms"][gameData["PlayerState"]["curRoom"]]["enemy"] == True:
+                        fight(gameData)
+                        if gameData["PlayerState"]["alive"] == "dead":
+                            break
+                elif choice == 2:
+                    checkInv(gameData)
+                elif choice == 3:
+                    searchRoom(gameData)
+                elif choice == 4:
+                    while True:
+
+                        choice = input("Save or load S/L").capitalize().strip()
+                        if choice == "S":
+                            save(gameData)
+                            break
+                        elif choice =="L":
+                            gameData = load(gameData)
+                            break
+                        else:
+                            print("invalid option")
+                            time.sleep(1)
+            
+                elif choice == 5:
+                    # exit 
+                    ...
+                else:
+                    raise ValueError("somethings wrong")
+        elif choice == "N":
+            print("Goodbye!")
+            break
+        else:
+            print("invalid choice pick y or n")
+
 main(gameData)
 
 
