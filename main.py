@@ -7,7 +7,7 @@ import re
 import json
 gameData = {"rooms":{"Entrance":{"number":1, }, "Hall":{"number":2, }, "Armoury":{"number":3, }, "Bedroom":{"number":4, }, "Kitchen":{"number":5, }, "Exit":{"number":6, }},
             "items":["Sword", "Potion", "Gold", "Shield", "Gun", "placeholder"], 
-            "PlayerState":{"inventory":[], "PlayerHealth":100, "curRoom":"Entrance", "alive":"alive"},
+            "PlayerState":{"inventory":["Potion"], "PlayerHealth":100, "curRoom":"Entrance", "alive":"alive"},
             "stats":{"TotalDamageD":0, "TotalDamageL":0, "TotalHeald":0, "EnemiesKlld":0, "itemsLooted":0}
             }
 # initialise each room to have a random item and choice of enemy
@@ -134,23 +134,30 @@ def fight(gameData):
         ## player Turn
         while True:
             choice = input("Attack or Heal? A/H").capitalize().strip()
+
             if choice == "A":
+
                 damage = random.randint(20, 40)
-                if "sword" in gameData["PlayerState"]["inventory"]:
+
+                if "Sword" in gameData["PlayerState"]["inventory"]:
+
                     damage += random.randint(10, 20)
+
                 EHealth -= damage
+        
                 if EHealth <= 0:
                     print("Enenmy Dead")
                     gameData["stats"]["EnemiesKlld"] += 1
                     time.sleep(1)
+                    gameData["PlayerState"]["PlayerHealth"] = PHealth
                     return gameData
                 gameData["stats"]["TotalDamageD"] += damage
                 print(EHealth)
                 print(f"you dealt {damage} damage!")
                 time.sleep(1)
                 break
-            elif choice == "H" and "potion" in gameData["PlayerState"]["inventory"]:
-                heal += random.randint(20,40)
+            elif choice == "H" and "Potion" in gameData["PlayerState"]["inventory"]:
+                heal = random.randint(20,40)
                 gameData["stats"]["TotalHeald"] += heal
                 print(f"you've healed {heal} health")
                 time.sleep(1)
