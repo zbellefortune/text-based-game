@@ -232,8 +232,10 @@ def main(gameData): # main code will run here
                             time.sleep(1)
             
                 elif choice == 5:
-                    # exit 
-                    ...
+                    # exit
+                    print("Goodbye!")
+                    break
+                
                 else:
                     raise ValueError("somethings wrong")
         elif choice == "N":
